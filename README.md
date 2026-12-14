@@ -10,6 +10,27 @@ Conçu et développé par **Evan Badri**, développeur web et éducateur en prot
 
 ---
 
+## Aperçu de l'application
+
+Maquettes des écrans principaux, côté remplaçant puis côté établissement.
+
+<p align="center">
+  <img src="screenshots/accueil.png" alt="Accueil : missions près de chez soi" width="200">
+  <img src="screenshots/carte.png" alt="Carte des missions" width="200">
+  <img src="screenshots/mission.png" alt="Détail d'une mission" width="200">
+  <img src="screenshots/signature.png" alt="Signature du CDD dans l'app" width="200">
+</p>
+
+<p align="center"><em>Accueil · Carte des missions · Détail d'une mission · Signature du CDD</em></p>
+
+<p align="center">
+  <img src="screenshots/suggestion-ia.png" alt="Côté établissement : l'IA suggère le meilleur profil" width="320">
+</p>
+
+<p align="center"><em>Côté établissement : l'IA classe les candidatures et explique son choix, l'établissement garde la décision.</em></p>
+
+---
+
 ## Stack technique
 
 ### Application mobile
