@@ -1,0 +1,60 @@
+# Extrait du dépôt privé yumaneo-backend : .github/workflows/ci.yml
+
+name: CI
+
+on:
+  pull_request:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  DENO_VERSION: 2.8.3
+  NODE_VERSION: 24
+
+jobs:
+  checks:
+    name: Lint, typecheck, tests unitaires
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: pnpm/action-setup@v4.1.0
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - uses: denoland/setup-deno@v2.0.2
+        with:
+          deno-version: ${{ env.DENO_VERSION }}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  integration:
+    name: Tests de la base, types à jour
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: pnpm/action-setup@v4.1.0
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Seule la base sert aux tests pgTAP et à la génération des types : les autres services
+      # allongeraient le démarrage sans rien vérifier de plus.
+      - run: >-
+          pnpm supabase start
+          -x gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,studio,edge-runtime,logflare,vector,supavisor
+      - run: pnpm test:db
+      - name: database.types.ts correspond aux migrations
+        run: |
+          pnpm types
+          git diff --exit-code -- supabase/functions/_shared/types/database.types.ts \
+            || { echo "::error::database.types.ts n'est pas à jour : lance pnpm types et commite le fichier."; exit 1; }
