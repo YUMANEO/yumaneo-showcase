@@ -4,7 +4,7 @@
 
 Les établissements du médico-social (foyers, MECS, structures d'accueil) peinent à recruter et cherchent en permanence des remplaçants. Yumaneo leur permet d'inviter leurs équipes, de gérer leurs remplaçants et de faire signer les contrats CDD et CDI directement depuis l'application. C'est l'établissement qui paie.
 
-> Le code source est privé : ce dépôt présente le produit, son architecture et la façon dont il est construit. Je peux montrer le code en entretien.
+> Le code source est privé : ce dépôt présente le produit, son architecture et la façon dont il est construit. Une sélection de fichiers réels est dans [`extraits/`](extraits/), et je peux montrer le reste du code en entretien.
 
 Conçu et développé par **Evan Badri**, développeur web et éducateur en protection de l'enfance.
 
@@ -97,3 +97,34 @@ Le backend est la source de vérité du contrat d'API : les types TypeScript son
 - **Migrations versionnées** : le schéma ne change jamais à la main.
 - **Aucun secret dans le code** : variables d'environnement, secrets GitHub et Supabase Vault.
 - **Développement par tickets** (board Notion) et **agents IA encadrés** : je pilote le développement avec Claude Code, à partir de règles d'architecture et de skills que j'ai rédigées.
+
+**En chiffres :** 64 migrations SQL, plus de 2 000 assertions pgTAP sur la base, plus de 1 000 tests Jest côté mobile et plus de 200 tests Deno sur les Edge Functions.
+
+---
+
+## Extraits de code
+
+Des fichiers réels, copiés depuis les dépôts privés. Seuls les renvois aux tickets internes ont été retirés des commentaires.
+
+### Backend (Supabase, Deno, SQL)
+
+| Fichier | Ce qu'il montre |
+| --- | --- |
+| [`matching_remplacants.sql`](extraits/backend/matching_remplacants.sql) | Le matching mission ↔ remplaçants : distance PostGIS, métier, diplôme, créneaux et jours, avec une requête écrite pour garder l'index géographique. |
+| [`applications.sql`](extraits/backend/applications.sql) | Une migration : table, contraintes d'unicité, index partiel et règles RLS. Les écritures passent uniquement par des fonctions contrôlées. |
+| [`profiles.test.sql`](extraits/backend/profiles.test.sql) | Tests pgTAP de la sécurité : un utilisateur ne lit ni ne modifie le profil d'un autre et ne peut pas changer son propre rôle. |
+| [`geocode.ts`](extraits/backend/geocode.ts) | Une Edge Function complète : authentification, validation de l'entrée, appel au service. |
+| [`createHandler.ts`](extraits/backend/createHandler.ts) | Le socle commun des Edge Functions : CORS et gestion centralisée des erreurs. |
+| [`requireUser.ts`](extraits/backend/requireUser.ts) | Vérification du jeton : une panne du service d'authentification n'est pas confondue avec une session absente. |
+| [`geocodingService.ts`](extraits/backend/geocodingService.ts) · [`test`](extraits/backend/geocodingService.test.ts) | Un service découplé du fournisseur d'adresses, testé avec des doublures, y compris en cas de panne. |
+| [`ci.yml`](extraits/backend/ci.yml) | La CI : lint, typecheck, tests, puis tests pgTAP sur une base jetable et contrôle que les types générés sont à jour. |
+
+### Application mobile (Expo, React Native)
+
+| Fichier | Ce qu'il montre |
+| --- | --- |
+| [`supabase.ts`](extraits/mobile/supabase.ts) | Le client Supabase : session chiffrée dans le trousseau du téléphone, flux PKCE pour la connexion Google. |
+| [`useApplyToMission.ts`](extraits/mobile/useApplyToMission.ts) | Une mutation TanStack Query : protection contre le double appui et mise à jour des listes après la candidature. |
+| [`missionSchema.ts`](extraits/mobile/missionSchema.ts) | Le formulaire de publication d'une mission validé avec Zod, avec les mêmes règles que le serveur. |
+| [`urgency.ts`](extraits/mobile/urgency.ts) · [`test`](extraits/mobile/urgency.test.ts) | Une règle métier pure (mission urgente sous 24 h) et ses tests sur les cas limites. |
+| [`MissionCard.tsx`](extraits/mobile/MissionCard.tsx) | Un composant de l'interface : NativeWind, design system et accessibilité. |
